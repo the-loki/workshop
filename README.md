@@ -58,15 +58,16 @@ packages/shared  Domain types, stage/role labels and log-message catalog (en, zh
 
 ## Environment
 
-| Variable             | Default                        |                                                 |
-| -------------------- | ------------------------------ | ----------------------------------------------- |
-| `PORT`               | `4317`                         | server port                                     |
-| `FACTORY_HOME`       | `~/.local/share/agent-factory` | state, runs, worktrees (one folder per project) |
-| `FACTORY_SKILLS_DIR` | `~/.agents/skills`             | where agents find the skills                    |
-| `FACTORY_INTAKE_MS`  | `60000`                        | how often labelled issues are pulled            |
-| `FACTORY_WEB_DIST`   | `apps/web/dist`                | static web app the server serves                |
-| `HC_BIN`             | `hc`                           | herdr-core CLI                                  |
-| `FACTORY_API`        | `http://127.0.0.1:4317`        | (web dev) where Vite proxies `/api`             |
+| Variable             | Default                        |                                                                                |
+| -------------------- | ------------------------------ | ------------------------------------------------------------------------------ |
+| `HOST`               | `127.0.0.1`                    | listen address; `0.0.0.0` exposes the API (which starts agents) to the network |
+| `PORT`               | `4317`                         | server port                                                                    |
+| `FACTORY_HOME`       | `~/.local/share/agent-factory` | state, runs, worktrees (one folder per project)                                |
+| `FACTORY_SKILLS_DIR` | `~/.agents/skills`             | where agents find the skills                                                   |
+| `FACTORY_INTAKE_MS`  | `60000`                        | how often labelled issues are pulled                                           |
+| `FACTORY_WEB_DIST`   | `apps/web/dist`                | static web app the server serves                                               |
+| `HC_BIN`             | `hc`                           | herdr-core CLI                                                                 |
+| `FACTORY_API`        | `http://127.0.0.1:4317`        | (web dev) where Vite proxies `/api`                                            |
 
 ## License
 

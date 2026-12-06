@@ -17,6 +17,8 @@ const ROOT = fileURLToPath(new URL('../../..', import.meta.url))
 const HOME = process.env.FACTORY_HOME ?? join(homedir(), '.local', 'share', 'agent-factory')
 const SKILLS_DIR = process.env.FACTORY_SKILLS_DIR ?? join(homedir(), '.agents', 'skills')
 const PORT = Number(process.env.PORT ?? 4317)
+/** 127.0.0.1 by default; 0.0.0.0 exposes the API, which launches agents, to the whole network. */
+const HOST = process.env.HOST ?? '127.0.0.1'
 const INTAKE_MS = Number(process.env.FACTORY_INTAKE_MS ?? 60_000)
 
 const store = new Store(HOME)
@@ -67,8 +69,8 @@ async function intake(): Promise<void> {
 }
 setInterval(intake, INTAKE_MS).unref()
 
-serve({ fetch: app.fetch, port: PORT, hostname: '127.0.0.1' }, (info) => {
-  console.log(`Software factory listening on http://127.0.0.1:${info.port} (data: ${HOME})`)
+serve({ fetch: app.fetch, port: PORT, hostname: HOST }, (info) => {
+  console.log(`Software factory listening on http://${HOST}:${info.port} (data: ${HOME})`)
 })
 
 for (const sig of ['SIGINT', 'SIGTERM'] as const) {
