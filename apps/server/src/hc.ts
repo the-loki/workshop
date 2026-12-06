@@ -9,6 +9,8 @@ export interface TerminalInfo {
   status: 'idle' | 'working' | 'done' | 'blocked' | 'error' | null
   turn: number
   exitCode: number | null
+  cols?: number
+  rows?: number
 }
 
 /** Terminal operations the engine depends on; tests substitute a fake. */
@@ -25,11 +27,27 @@ export interface TerminalDriver {
 
 const HC_BIN = process.env.HC_BIN ?? 'hc'
 
+/** An hc failure with its stable `kind` (e.g. `not_found`, `unavailable`). */
+export class HcError extends Error {
+  readonly kind: string
+  constructor(kind: string, message: string) {
+    super(message)
+    this.kind = kind
+  }
+}
+
 function hc(args: string[], timeoutMs = 30_000): Promise<string> {
   return new Promise((resolve, reject) => {
     execFile(HC_BIN, args, { timeout: timeoutMs, maxBuffer: 32 * 1024 * 1024 }, (err, stdout, stderr) => {
-      if (err) reject(new Error(`hc ${args[0]} failed: ${stderr.trim() || err.message}`))
-      else resolve(stdout)
+      if (!err) return resolve(stdout)
+      let kind = 'failed'
+      let message = stderr.trim() || err.message
+      try {
+        const e = (JSON.parse(stdout) as { error?: { kind?: string; message?: string } }).error
+        if (e?.kind) kind = e.kind
+        if (e?.message) message = e.message
+      } catch {}
+      reject(new HcError(kind, `hc ${args[0]} failed: ${message}`))
     })
   })
 }
@@ -68,9 +86,10 @@ export const hcDriver: TerminalDriver = {
     ])
     return res.address
   },
+  /** null only when hc says the terminal does not exist; transient failures throw. */
   async get(address) {
     try {
-      const t = await hcJson<RawTerminal>(['get', address])
+      const t = await hcJson<RawTerminal & { cols: number; rows: number }>(['get', address])
       return {
         address: t.address,
         name: t.name,
@@ -78,9 +97,12 @@ export const hcDriver: TerminalDriver = {
         status: t.status?.state ?? null,
         turn: t.turn,
         exitCode: t.exit_code,
+        cols: t.cols,
+        rows: t.rows,
       }
-    } catch {
-      return null
+    } catch (err) {
+      if (err instanceof HcError && err.kind === 'not_found') return null
+      throw err
     }
   },
   async read(address, lines = 400) {

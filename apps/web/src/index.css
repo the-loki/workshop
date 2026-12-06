@@ -1,22 +1,179 @@
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
 @import "tailwindcss";
+@import "@xterm/xterm/css/xterm.css";
 
-@theme {
-  --font-sans: "Inter", "PingFang SC", "Noto Sans CJK SC", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, "SFMono-Regular", monospace;
+/* Semantic tokens: components use only these, themes only set them. */
+@theme inline {
+  --font-sans:
+    "Geist Variable", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", ui-sans-serif, system-ui,
+    sans-serif;
+  --font-mono: "Geist Mono Variable", "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+  --font-display: "Instrument Serif", "Songti SC", "Noto Serif CJK SC", Georgia, serif;
 
-  --color-ink-950: #0b0d10;
-  --color-ink-900: #111418;
-  --color-ink-850: #161a1f;
-  --color-ink-800: #1c2127;
-  --color-ink-700: #2a3038;
-  --color-ink-600: #3a424c;
-  --color-ink-500: #5b6571;
-  --color-ink-400: #8590a0;
-  --color-ink-300: #aab4c2;
-  --color-ink-200: #cdd5df;
-  --color-ink-100: #e8edf3;
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-err: var(--err);
+  --color-info: var(--info);
+  --color-term: var(--term-bg);
+}
 
-  --color-signal: #f5b440;
+/* Graphite: neutral dark, amber signal (default). */
+:root,
+[data-theme="graphite"] {
+  color-scheme: dark;
+  --bg: #0c0d0f;
+  --panel: #131417;
+  --panel-2: #1a1c20;
+  --line: #24272c;
+  --line-strong: #33373e;
+  --fg: #eceef1;
+  --muted: #a4aab4;
+  --subtle: #6b717c;
+  --accent: #f2b544;
+  --accent-fg: #1b1404;
+  --ok: #5ad48a;
+  --warn: #f2b544;
+  --err: #f0716b;
+  --info: #6cb6ff;
+  --term-bg: #0a0b0d;
+  --term-fg: #d8dce2;
+  --glow:
+    0 0 0 1px color-mix(in oklab, var(--accent) 35%, transparent),
+    0 8px 30px -12px color-mix(in oklab, var(--accent) 45%, transparent);
+  --agent-claude: #e8875a;
+  --agent-codex: #4fd1b5;
+  --agent-pi: #b69cff;
+  --agent-agy: #6cb6ff;
+  --agent-mock: #a4aab4;
+}
+
+/* Midnight: deep blue, cyan signal. */
+[data-theme="midnight"] {
+  color-scheme: dark;
+  --bg: #080d18;
+  --panel: #0d1424;
+  --panel-2: #121c31;
+  --line: #1a2640;
+  --line-strong: #243453;
+  --fg: #e4ebf8;
+  --muted: #9cabc7;
+  --subtle: #5f6e8c;
+  --accent: #5ad7ea;
+  --accent-fg: #03161a;
+  --ok: #5cdb9b;
+  --warn: #f5c35b;
+  --err: #ff7a85;
+  --info: #7fb2ff;
+  --term-bg: #060a13;
+  --term-fg: #d6e0f2;
+  --glow:
+    0 0 0 1px color-mix(in oklab, var(--accent) 35%, transparent),
+    0 8px 30px -12px color-mix(in oklab, var(--accent) 50%, transparent);
+  --agent-claude: #f09a6e;
+  --agent-codex: #57dcc0;
+  --agent-pi: #bca6ff;
+  --agent-agy: #7fb2ff;
+  --agent-mock: #9cabc7;
+}
+
+/* Phosphor: green-on-black terminal. */
+[data-theme="phosphor"] {
+  color-scheme: dark;
+  --bg: #070a08;
+  --panel: #0c110d;
+  --panel-2: #111812;
+  --line: #19231b;
+  --line-strong: #243226;
+  --fg: #d9f5df;
+  --muted: #8fb69a;
+  --subtle: #567060;
+  --accent: #6ef09a;
+  --accent-fg: #03140a;
+  --ok: #6ef09a;
+  --warn: #e8d36a;
+  --err: #ff7f6e;
+  --info: #7ad6e8;
+  --term-bg: #050806;
+  --term-fg: #b8f0c6;
+  --glow:
+    0 0 0 1px color-mix(in oklab, var(--accent) 35%, transparent),
+    0 8px 30px -12px color-mix(in oklab, var(--accent) 50%, transparent);
+  --agent-claude: #f0a070;
+  --agent-codex: #6ef0c8;
+  --agent-pi: #c3aaff;
+  --agent-agy: #7ad6e8;
+  --agent-mock: #8fb69a;
+}
+
+/* Paper: warm light, vermilion signal. */
+[data-theme="paper"] {
+  color-scheme: light;
+  --bg: #f4f0e8;
+  --panel: #fbf9f4;
+  --panel-2: #efe9de;
+  --line: #e2dacb;
+  --line-strong: #cfc4b1;
+  --fg: #1e1a15;
+  --muted: #5e564b;
+  --subtle: #958b7c;
+  --accent: #d24a22;
+  --accent-fg: #ffffff;
+  --ok: #2f8a4f;
+  --warn: #b7791f;
+  --err: #c2362f;
+  --info: #2f6fb7;
+  --term-bg: #fbf9f4;
+  --term-fg: #2a251f;
+  --glow:
+    0 0 0 1px color-mix(in oklab, var(--accent) 40%, transparent),
+    0 10px 30px -16px color-mix(in oklab, var(--accent) 50%, transparent);
+  --agent-claude: #c05a2c;
+  --agent-codex: #1d8a73;
+  --agent-pi: #6d4fd1;
+  --agent-agy: #2f6fb7;
+  --agent-mock: #5e564b;
+}
+
+/* Porcelain: cool light, indigo signal. */
+[data-theme="porcelain"] {
+  color-scheme: light;
+  --bg: #f2f4f8;
+  --panel: #ffffff;
+  --panel-2: #edf0f5;
+  --line: #dde2ea;
+  --line-strong: #c8cfdb;
+  --fg: #111724;
+  --muted: #535e72;
+  --subtle: #8a93a5;
+  --accent: #3d55f5;
+  --accent-fg: #ffffff;
+  --ok: #1f8a54;
+  --warn: #b46d10;
+  --err: #cf3434;
+  --info: #2f6fd1;
+  --term-bg: #ffffff;
+  --term-fg: #1b2230;
+  --glow:
+    0 0 0 1px color-mix(in oklab, var(--accent) 40%, transparent),
+    0 10px 30px -16px color-mix(in oklab, var(--accent) 55%, transparent);
+  --agent-claude: #c05a2c;
+  --agent-codex: #157a66;
+  --agent-pi: #6440d8;
+  --agent-agy: #2f6fd1;
+  --agent-mock: #535e72;
 }
 
 @layer base {
@@ -25,9 +182,34 @@
   #root {
     height: 100%;
   }
-  ::selection {
-    background: color-mix(in oklab, var(--color-signal) 35%, transparent);
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-feature-settings: "ss01", "cv11";
   }
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 30%, transparent);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+}
+
+/* A faint dot grid behind the pipeline canvas. */
+.dot-grid {
+  background-image: radial-gradient(color-mix(in oklab, var(--fg) 9%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+.flow {
+  stroke-dasharray: 5 3;
+  animation: flow 0.8s linear infinite;
 }
 
 @keyframes pulse-ring {
@@ -38,7 +220,117 @@
     box-shadow: 0 0 0 6px transparent;
   }
 }
-
 .live-dot {
   animation: pulse-ring 1.4s ease-out infinite;
+}
+
+/* Rendered markdown of briefs and results. */
+.prose-doc {
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--fg);
+  max-width: 78ch;
+}
+.prose-doc h1,
+.prose-doc h2,
+.prose-doc h3 {
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 1.6em 0 0.6em;
+}
+.prose-doc h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.9em;
+  margin-top: 0.2em;
+}
+.prose-doc h2 {
+  font-size: 1.15em;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid var(--line);
+}
+.prose-doc h3 {
+  font-size: 1em;
+}
+.prose-doc p,
+.prose-doc ul,
+.prose-doc ol {
+  margin: 0.7em 0;
+}
+.prose-doc ul,
+.prose-doc ol {
+  padding-left: 1.4em;
+}
+.prose-doc ul {
+  list-style: disc;
+}
+.prose-doc ol {
+  list-style: decimal;
+}
+.prose-doc li {
+  margin: 0.25em 0;
+}
+.prose-doc li::marker {
+  color: var(--subtle);
+}
+.prose-doc a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose-doc strong {
+  font-weight: 600;
+}
+.prose-doc code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+}
+.prose-doc pre {
+  margin: 1em 0;
+  padding: 0.9em 1em;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+}
+.prose-doc pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.prose-doc blockquote {
+  margin: 1em 0;
+  padding-left: 1em;
+  color: var(--muted);
+  border-left: 2px solid var(--accent);
+}
+.prose-doc table {
+  width: 100%;
+  margin: 1em 0;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+.prose-doc th,
+.prose-doc td {
+  padding: 0.4em 0.6em;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.prose-doc th {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* xterm fills its box; the viewport scrollbar follows the theme. */
+.xterm {
+  height: 100%;
+}
+.xterm .xterm-viewport {
+  /* biome-ignore lint/complexity/noImportantStyles: xterm sets the viewport colour inline */
+  background-color: transparent !important;
+  scrollbar-color: var(--line-strong) transparent;
 }

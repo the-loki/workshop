@@ -1,5 +1,12 @@
-import type { AgentId, RunStatus, StageStatus } from '@factory/shared'
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react'
+import type { AgentId, RunStatus } from '@factory/shared'
+import type {
+  ButtonHTMLAttributes,
+  CSSProperties,
+  InputHTMLAttributes,
+  ReactNode,
+  SelectHTMLAttributes,
+  TextareaHTMLAttributes,
+} from 'react'
 import { useEffect } from 'react'
 import { useI18n } from '../i18n.tsx'
 
@@ -7,24 +14,27 @@ export function cx(...parts: (string | false | null | undefined)[]): string {
   return parts.filter(Boolean).join(' ')
 }
 
-type Tone = 'primary' | 'ghost' | 'danger'
+type Tone = 'primary' | 'ghost' | 'quiet' | 'danger'
 
 export function Button({
   tone = 'ghost',
+  size = 'md',
   className,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: Tone }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: Tone; size?: 'sm' | 'md' }) {
   return (
     <button
       type="button"
       {...props}
       className={cx(
-        'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal',
-        tone === 'primary' && 'bg-signal text-ink-950 hover:bg-amber-300',
-        tone === 'ghost' &&
-          'border border-ink-700 bg-ink-850 text-ink-200 hover:border-ink-600 hover:bg-ink-800',
-        tone === 'danger' && 'border border-rose-900/70 bg-rose-950/40 text-rose-300 hover:bg-rose-900/40',
+        'inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg font-medium whitespace-nowrap transition-all',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40',
+        size === 'md' ? 'h-9 px-3.5 text-[13px]' : 'h-7 px-2.5 text-[12px]',
+        tone === 'primary' &&
+          'bg-accent text-accent-fg shadow-[var(--glow)] hover:brightness-110 active:brightness-95',
+        tone === 'ghost' && 'border border-line-strong bg-panel text-fg hover:border-subtle hover:bg-panel-2',
+        tone === 'quiet' && 'text-muted hover:bg-panel-2 hover:text-fg',
+        tone === 'danger' && 'border border-err/40 text-err hover:bg-err/10',
         className,
       )}
     />
@@ -35,26 +45,26 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
   return (
     // biome-ignore lint/a11y/noLabelWithoutControl: the control is passed in as children
     <label className="block space-y-1.5">
-      <span className="block text-[12px] font-medium text-ink-300">{label}</span>
+      <span className="block text-[12px] font-medium text-muted">{label}</span>
       {children}
-      {hint && <span className="block text-[11px] text-ink-500">{hint}</span>}
+      {hint && <span className="block text-[11.5px] text-subtle">{hint}</span>}
     </label>
   )
 }
 
 const control =
-  'w-full rounded-md border border-ink-700 bg-ink-900 px-2.5 text-[13px] text-ink-100 placeholder:text-ink-500 focus:border-signal/70 focus:outline-none'
+  'w-full rounded-lg border border-line-strong bg-panel px-3 text-[13px] text-fg placeholder:text-subtle transition-colors focus:border-accent focus:outline-none focus:ring-3 focus:ring-accent/15 disabled:opacity-60'
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...props} className={cx(control, 'h-8', props.className)} />
+  return <input {...props} className={cx(control, 'h-9', props.className)} />
 }
 
-export function TextArea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea {...props} className={cx(control, 'min-h-28 py-2 leading-relaxed', props.className)} />
+export function TextArea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea {...props} className={cx(control, 'min-h-32 py-2.5 leading-relaxed', props.className)} />
 }
 
 export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...props} className={cx(control, 'h-8 pr-7', props.className)} />
+  return <select {...props} className={cx(control, 'h-9 pr-8', props.className)} />
 }
 
 export function Toggle({
@@ -67,7 +77,7 @@ export function Toggle({
   label: string
 }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2.5 text-[13px] text-ink-200">
+    <label className="flex cursor-pointer items-center gap-3 text-[13px] text-fg">
       <button
         type="button"
         role="switch"
@@ -75,12 +85,12 @@ export function Toggle({
         onClick={() => onChange(!checked)}
         className={cx(
           'relative h-5 w-9 shrink-0 rounded-full transition-colors',
-          checked ? 'bg-signal' : 'bg-ink-700',
+          checked ? 'bg-accent' : 'bg-line-strong',
         )}
       >
         <span
           className={cx(
-            'absolute top-0.5 h-4 w-4 rounded-full bg-ink-950 transition-transform',
+            'absolute top-0.5 h-4 w-4 rounded-full bg-panel shadow transition-transform',
             checked ? 'translate-x-4.5' : 'translate-x-0.5',
           )}
         />
@@ -90,50 +100,47 @@ export function Toggle({
   )
 }
 
-export const STATUS_STYLE: Record<RunStatus | StageStatus, string> = {
-  queued: 'text-ink-300 bg-ink-800 border-ink-700',
-  pending: 'text-ink-400 bg-ink-850 border-ink-700',
-  running: 'text-sky-300 bg-sky-950/50 border-sky-800/70',
-  needs_human: 'text-amber-300 bg-amber-950/50 border-amber-800/70',
-  succeeded: 'text-emerald-300 bg-emerald-950/50 border-emerald-800/70',
-  passed: 'text-emerald-300 bg-emerald-950/50 border-emerald-800/70',
-  failed: 'text-rose-300 bg-rose-950/50 border-rose-800/70',
-  cancelled: 'text-ink-400 bg-ink-850 border-ink-700',
-  skipped: 'text-ink-600 bg-transparent border-ink-800 border-dashed',
+/** Status → token: one place decides how each state looks. */
+export const STATUS_TONE: Record<string, string> = {
+  queued: 'text-muted',
+  pending: 'text-subtle',
+  running: 'text-info',
+  needs_human: 'text-warn',
+  succeeded: 'text-ok',
+  passed: 'text-ok',
+  ok: 'text-ok',
+  failed: 'text-err',
+  cancelled: 'text-subtle',
+  skipped: 'text-subtle',
 }
 
-export function StatusPill({ status }: { status: RunStatus }) {
+export function StatusBadge({ status }: { status: RunStatus }) {
   const { t } = useI18n()
   const live = status === 'running' || status === 'needs_human'
   return (
     <span
       className={cx(
-        'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap',
-        STATUS_STYLE[status],
+        'inline-flex items-center gap-1.5 rounded-full border border-current/25 bg-current/8 px-2 py-0.5 text-[11px] font-medium whitespace-nowrap',
+        STATUS_TONE[status],
       )}
     >
-      {live && <span className="live-dot h-1.5 w-1.5 rounded-full bg-current" />}
+      <span className={cx('h-1.5 w-1.5 rounded-full bg-current', live && 'live-dot')} />
       {t[`status_${status}`]}
     </span>
   )
 }
 
-const AGENT_STYLE: Record<AgentId, string> = {
-  claude: 'text-orange-300 border-orange-900/70 bg-orange-950/40',
-  codex: 'text-teal-300 border-teal-900/70 bg-teal-950/40',
-  pi: 'text-violet-300 border-violet-900/70 bg-violet-950/40',
-  agy: 'text-sky-300 border-sky-900/70 bg-sky-950/40',
-  mock: 'text-ink-300 border-ink-700 bg-ink-850',
+export function agentStyle(agent: AgentId): CSSProperties {
+  return { '--a': `var(--agent-${agent})` } as CSSProperties
 }
 
 export function AgentChip({ agent, label }: { agent: AgentId; label?: string }) {
   return (
     <span
-      className={cx(
-        'inline-flex items-center rounded border px-1.5 py-px font-mono text-[11px] leading-4',
-        AGENT_STYLE[agent],
-      )}
+      style={agentStyle(agent)}
+      className="inline-flex items-center gap-1 rounded-md border border-[color-mix(in_oklab,var(--a)_35%,transparent)] bg-[color-mix(in_oklab,var(--a)_12%,transparent)] px-1.5 py-px font-mono text-[11px] leading-4 text-[var(--a)]"
     >
+      <span className="h-1.5 w-1.5 rounded-full bg-[var(--a)]" />
       {label ?? agent}
     </span>
   )
@@ -156,28 +163,33 @@ export function Modal({
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-6 pt-[8vh] backdrop-blur-sm">
-      <button type="button" aria-label="close" className="fixed inset-0 cursor-default" onClick={onClose} />
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-6 pt-[8vh]">
+      <button
+        type="button"
+        aria-label="close"
+        className="fixed inset-0 cursor-default bg-[color-mix(in_oklab,var(--bg)_70%,transparent)] backdrop-blur-sm"
+        onClick={onClose}
+      />
       <div
         role="dialog"
         aria-modal="true"
         className={cx(
-          'relative w-full rounded-xl border border-ink-700 bg-ink-900 shadow-2xl shadow-black/50',
+          'relative w-full rounded-2xl border border-line-strong bg-panel shadow-2xl shadow-black/30',
           wide ? 'max-w-2xl' : 'max-w-lg',
         )}
       >
-        <div className="flex items-center justify-between border-b border-ink-800 px-5 py-3.5">
-          <h2 className="text-[15px] font-semibold text-ink-100">{title}</h2>
+        <div className="flex items-center justify-between px-6 pt-5 pb-1">
+          <h2 className="font-display text-[26px] leading-tight text-fg">{title}</h2>
           <button
             type="button"
             onClick={onClose}
-            className="text-ink-500 hover:text-ink-200"
+            className="grid h-8 w-8 place-items-center rounded-lg text-subtle hover:bg-panel-2 hover:text-fg"
             aria-label="close"
           >
             ✕
           </button>
         </div>
-        <div className="p-5">{children}</div>
+        <div className="px-6 pt-3 pb-6">{children}</div>
       </div>
     </div>
   )
@@ -185,17 +197,22 @@ export function Modal({
 
 export function ErrorNote({ error }: { error?: string }) {
   if (!error) return null
+  return <p className="rounded-lg border border-err/30 bg-err/8 px-3 py-2 text-[12.5px] text-err">{error}</p>
+}
+
+export function Empty({ title, children }: { title?: string; children?: ReactNode }) {
   return (
-    <p className="rounded-md border border-rose-900/70 bg-rose-950/40 px-3 py-2 text-[12px] text-rose-300">
-      {error}
-    </p>
+    <div className="flex h-full min-h-48 flex-col items-center justify-center gap-2 p-10 text-center">
+      {title && <p className="font-display text-[22px] text-muted">{title}</p>}
+      {children && <div className="max-w-sm text-[13px] text-subtle">{children}</div>}
+    </div>
   )
 }
 
-export function Empty({ children }: { children: ReactNode }) {
+export function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <div className="flex h-full min-h-40 items-center justify-center p-8 text-center text-[13px] text-ink-500">
+    <h3 className="font-mono text-[10.5px] font-medium tracking-[0.14em] text-subtle uppercase">
       {children}
-    </div>
+    </h3>
   )
 }

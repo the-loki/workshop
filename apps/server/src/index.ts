@@ -12,6 +12,7 @@ import { currentBranch, githubSlug } from './git.ts'
 import { listIssues } from './github.ts'
 import { hcDriver } from './hc.ts'
 import { Store } from './store.ts'
+import { attachTerminalSockets } from './terminal-ws.ts'
 
 const ROOT = fileURLToPath(new URL('../../..', import.meta.url))
 const HOME = process.env.FACTORY_HOME ?? join(homedir(), '.local', 'share', 'agent-factory')
@@ -69,9 +70,11 @@ async function intake(): Promise<void> {
 }
 setInterval(intake, INTAKE_MS).unref()
 
-serve({ fetch: app.fetch, port: PORT, hostname: HOST }, (info) => {
+const server = serve({ fetch: app.fetch, port: PORT, hostname: HOST }, (info) => {
   console.log(`Software factory listening on http://${HOST}:${info.port} (data: ${HOME})`)
 })
+
+attachTerminalSockets(server as unknown as import('node:http').Server, store, hcDriver)
 
 for (const sig of ['SIGINT', 'SIGTERM'] as const) {
   process.on(sig, () => {

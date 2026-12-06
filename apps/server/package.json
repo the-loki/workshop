@@ -11,10 +11,12 @@
   "dependencies": {
     "@factory/shared": "workspace:*",
     "@hono/node-server": "2.1.11",
-    "hono": "4.13.23"
+    "hono": "4.13.23",
+    "ws": "8.23.1"
   },
   "devDependencies": {
     "@types/node": "26.6.11",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "@types/ws": "8.18.2"
   }
 }

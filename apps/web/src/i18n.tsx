@@ -4,7 +4,7 @@ import { createContext, type ReactNode, useContext, useMemo, useState } from 're
 
 const en = {
   appName: 'Agent Factory',
-  tagline: 'Wayfinder-driven software pipeline',
+  tagline: 'Wayfinder pipeline',
   projects: 'Projects',
   addProject: 'Add project',
   globalSettings: 'Defaults',
@@ -98,6 +98,21 @@ const en = {
   verdict: 'verdict',
   error: 'Error',
   fromIssue: 'From issue',
+  noRunsTitle: 'Nothing on the line',
+  noProjectsTitle: 'No projects yet',
+  selectRunTitle: 'Pick a run',
+  noResultYet: 'No result yet',
+  connecting: 'connecting…',
+  reconnecting: 'reconnecting…',
+  modeFit: 'Fit',
+  modeWatch: 'Watch',
+  termModeHint:
+    'Fit: the agent’s terminal takes this panel’s size and you can type into it. Watch: read-only at its own size.',
+  termFitHint: 'interactive · typing goes to the agent',
+  termWatchHint: 'watching · read-only',
+  theme: 'Theme',
+  runsCount: (n: number) => `${n} run${n === 1 ? '' : 's'}`,
+  activeCount: (n: number) => `${n} active`,
   minutesAgo: (n: number) =>
     n < 1
       ? 'just now'
@@ -112,7 +127,7 @@ type Dict = typeof en
 
 const zh: Dict = {
   appName: '软件工厂',
-  tagline: '基于 Wayfinder 的自动化流水线',
+  tagline: 'Wayfinder 流水线',
   projects: '项目',
   addProject: '添加项目',
   globalSettings: '默认设置',
@@ -205,6 +220,21 @@ const zh: Dict = {
   verdict: '结论',
   error: '错误',
   fromIssue: '来自 Issue',
+  noRunsTitle: '流水线还空着',
+  noProjectsTitle: '还没有项目',
+  selectRunTitle: '选择一个运行',
+  noResultYet: '还没有结果',
+  connecting: '连接中…',
+  reconnecting: '重新连接中…',
+  modeFit: '适配',
+  modeWatch: '旁观',
+  termModeHint:
+    '适配：Agent 的终端按这个面板的大小重排，可以直接键入。旁观：只读，保持终端原尺寸并缩放显示。',
+  termFitHint: '交互中 · 键入会发给 Agent',
+  termWatchHint: '旁观中 · 只读',
+  theme: '主题',
+  runsCount: (n: number) => `${n} 次运行`,
+  activeCount: (n: number) => `${n} 个进行中`,
   minutesAgo: (n: number) =>
     n < 1
       ? '刚刚'

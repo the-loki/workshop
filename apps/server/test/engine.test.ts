@@ -7,7 +7,7 @@ import { test } from 'node:test'
 import type { Project, Run } from '@factory/shared'
 import { formatMsg } from '@factory/shared'
 import { Engine } from '../src/engine.ts'
-import type { TerminalDriver, TerminalInfo } from '../src/hc.ts'
+import { HcError, type TerminalDriver, type TerminalInfo } from '../src/hc.ts'
 import { parseVerdict } from '../src/pipeline.ts'
 import { directive, firstMessage } from '../src/prompts.ts'
 import { Store } from '../src/store.ts'
@@ -315,4 +315,43 @@ test('a repository with no commits gets an empty root commit, without touching i
       .trim()
   assert.equal(git('log', '--format=%s', 'master'), 'chore: initial commit')
   assert.equal(git('status', '--porcelain'), '?? draft.txt')
+})
+
+test('transient hc failures do not end a session or kill its terminal', async () => {
+  const killed: string[] = []
+  let polls = 0
+  let current: Run | undefined
+  const driver: TerminalDriver = {
+    ...processDriver(),
+    async run() {
+      return 'agent1'
+    },
+    async get(address) {
+      polls++
+      if (polls === 2 || polls === 3) throw new HcError('unavailable', 'registry persistence timed out')
+      if (polls === 5 && current) writeFileSync(join(current.sessions[0].dir, 'result.md'), 'STATUS: PASS\n')
+      return {
+        address,
+        name: null,
+        state: 'live',
+        status: polls < 5 ? 'working' : 'idle',
+        turn: 1,
+        exitCode: null,
+      }
+    },
+    async kill(address) {
+      killed.push(address)
+    },
+  }
+  const { store, engine, project } = setup(driver)
+  const run = engine.createRun({ project, input: { title: 't', request: 'r' }, startStage: 'test' })
+  current = run
+  while (run.sessions[0]?.status !== 'ok' && run.status !== 'failed')
+    await new Promise((r) => setTimeout(r, 20))
+  assert.equal(run.sessions[0].verdict, 'PASS', run.error && formatMsg('en', run.error))
+  // Killed only after success, never because of the failed polls.
+  assert.ok(polls >= 5)
+  assert.deepEqual(killed, ['agent1'])
+  engine.cancel(run.id)
+  await settle(store, run)
 })

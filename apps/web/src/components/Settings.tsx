@@ -105,11 +105,11 @@ export function ProjectSettings({
           />
         </Field>
         <fieldset>
-          <legend className="mb-2 text-[12px] font-medium text-ink-300">{t.roleOverrides}</legend>
+          <legend className="mb-2 text-[12px] font-medium text-muted">{t.roleOverrides}</legend>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {ROLE_IDS.map((r) => (
               <label key={r} className="space-y-1">
-                <span className="text-[11px] text-ink-400">{role(r)}</span>
+                <span className="text-[11px] text-muted">{role(r)}</span>
                 <Select
                   value={p.roles?.[r] ?? ''}
                   onChange={(e) => {
@@ -133,7 +133,7 @@ export function ProjectSettings({
           </div>
         </fieldset>
         <ErrorNote error={save.error} />
-        <div className="flex items-center justify-between border-t border-ink-800 pt-5">
+        <div className="flex items-center justify-between border-t border-line pt-5">
           <Button
             tone="danger"
             onClick={() =>
@@ -187,11 +187,11 @@ export function GlobalSettingsModal({
         }}
       >
         <fieldset>
-          <legend className="mb-2 text-[12px] font-medium text-ink-300">{t.defaultRoles}</legend>
+          <legend className="mb-2 text-[12px] font-medium text-muted">{t.defaultRoles}</legend>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {ROLE_IDS.map((r: RoleId) => (
               <label key={r} className="space-y-1">
-                <span className="text-[11px] text-ink-400">{role(r)}</span>
+                <span className="text-[11px] text-muted">{role(r)}</span>
                 <Select
                   value={s.roles[r]}
                   onChange={(e) => setS({ ...s, roles: { ...s.roles, [r]: e.target.value as AgentId } })}
@@ -223,15 +223,15 @@ export function GlobalSettingsModal({
         </div>
         <Toggle checked={s.autoTrust} onChange={(v) => setS({ ...s, autoTrust: v })} label={t.autoTrust} />
         <div>
-          <h3 className="mb-2 text-[12px] font-medium text-ink-300">{t.agents}</h3>
-          <ul className="divide-y divide-ink-800 rounded-md border border-ink-800">
+          <h3 className="mb-2 text-[12px] font-medium text-muted">{t.agents}</h3>
+          <ul className="divide-y divide-line rounded-md border border-line">
             {meta.agents.map((a) => (
               <li key={a.id} className="flex items-center justify-between px-3 py-2 text-[12px]">
                 <span className="flex items-center gap-2">
                   <AgentChip agent={a.id} label={a.label} />
-                  <span className="font-mono text-ink-500">{a.bin.split('/').at(-1)}</span>
+                  <span className="font-mono text-subtle">{a.bin.split('/').at(-1)}</span>
                 </span>
-                <span className={a.installed ? 'font-mono text-ink-400' : 'text-rose-400'}>
+                <span className={a.installed ? 'font-mono text-muted' : 'text-err'}>
                   {a.installed ? a.version : t.notInstalled}
                 </span>
               </li>

@@ -7,6 +7,6 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     port: 5317,
-    proxy: { '/api': process.env.FACTORY_API ?? 'http://127.0.0.1:4317' },
+    proxy: { '/api': { target: process.env.FACTORY_API ?? 'http://127.0.0.1:4317', ws: true } },
   },
 })

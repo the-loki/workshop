@@ -32,8 +32,8 @@ export function IssuesView({ project, onOpenRun }: { project: Project; onOpenRun
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-ink-800 bg-ink-950/90 px-6 py-3 backdrop-blur">
-        <span className="font-mono text-[12px] text-ink-400">{project.github}</span>
+      <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-line bg-bg/90 px-6 py-3 backdrop-blur">
+        <span className="font-mono text-[12px] text-muted">{project.github}</span>
         <div className="ml-auto flex items-center gap-2">
           <Input
             className="w-44"
@@ -50,27 +50,27 @@ export function IssuesView({ project, onOpenRun }: { project: Project; onOpenRun
         {!issues && <Empty>{t.loading}</Empty>}
         {issues?.length === 0 && !error && <Empty>{t.noIssues}</Empty>}
         {issues?.map((i) => (
-          <article key={i.number} className="rounded-lg border border-ink-800 bg-ink-900 p-4">
+          <article key={i.number} className="rounded-xl border border-line bg-panel p-5">
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <a
                   href={i.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[14px] font-medium text-ink-100 hover:text-signal"
+                  className="text-[14px] font-medium text-fg hover:text-accent"
                 >
-                  <span className="mr-1.5 font-mono text-ink-500">#{i.number}</span>
+                  <span className="mr-1.5 font-mono text-subtle">#{i.number}</span>
                   {i.title}
                 </a>
-                <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-ink-500">
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-subtle">
                   <span>@{i.author}</span>
                   {i.labels.map((l) => (
-                    <span key={l} className="rounded-full border border-ink-700 px-1.5 text-ink-300">
+                    <span key={l} className="rounded-full border border-line-strong px-1.5 text-muted">
                       {l}
                     </span>
                   ))}
                 </div>
-                {i.body && <p className="mt-2 line-clamp-2 text-[12px] text-ink-400">{i.body}</p>}
+                {i.body && <p className="mt-2 line-clamp-2 text-[12px] text-muted">{i.body}</p>}
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 {i.runId ? (

@@ -3,10 +3,11 @@ import { ROLE_IDS, STAGE_ORDER } from '@factory/shared'
 import { useEffect, useState } from 'react'
 import { api, type FactoryState, type Meta } from '../api.ts'
 import { useI18n } from '../i18n.tsx'
+import { StageBars } from './PipelineGraph.tsx'
 import { RunDetail } from './RunDetail.tsx'
-import { StageBars } from './StageTrack.tsx'
 import {
   AgentChip,
+  agentStyle,
   Button,
   cx,
   Empty,
@@ -15,7 +16,7 @@ import {
   Input,
   Modal,
   Select,
-  StatusPill,
+  StatusBadge,
   TextArea,
 } from './ui.tsx'
 
@@ -31,36 +32,50 @@ function Ago({ at }: { at: number }) {
 
 function RunCard({ run, selected, onSelect }: { run: Run; selected: boolean; onSelect(): void }) {
   const { stage } = useI18n()
-  const current = run.stages.find(
-    (s) => s.status === 'running' || s.status === 'needs_human' || s.status === 'failed',
-  )
+  const current =
+    run.stages.find((s) => s.status === 'running' || s.status === 'needs_human' || s.status === 'failed') ??
+    [...run.stages].reverse().find((s) => s.status === 'passed')
+  const agents = [...new Set(Object.values(run.roles))]
   return (
     <button
       type="button"
       onClick={onSelect}
       className={cx(
-        'w-full rounded-lg border px-3.5 py-3 text-left transition-colors',
-        selected ? 'border-signal/60 bg-ink-800' : 'border-ink-800 bg-ink-900 hover:border-ink-700',
+        'w-full rounded-xl border px-4 py-3.5 text-left transition-all',
+        selected
+          ? 'border-accent/50 bg-panel shadow-[var(--glow)]'
+          : 'border-line bg-panel/60 hover:border-line-strong hover:bg-panel',
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <StatusPill status={run.status} />
-        <span className="text-[11px] text-ink-500">
+        <StatusBadge status={run.status} />
+        <span className="text-[11px] text-subtle">
           <Ago at={run.updatedAt} />
         </span>
       </div>
-      <div className="mt-2 line-clamp-2 text-[13px] font-medium text-ink-100">
-        {run.input.issue && <span className="mr-1 font-mono text-ink-500">#{run.input.issue.number}</span>}
+      <div className="mt-2.5 line-clamp-2 text-[14px] leading-snug font-medium text-fg">
+        {run.input.issue && (
+          <span className="mr-1.5 font-mono text-[12px] text-subtle">#{run.input.issue.number}</span>
+        )}
         {run.title}
       </div>
-      <div className="mt-2.5">
+      <div className="mt-3">
         <StageBars run={run} />
       </div>
-      <div className="mt-2 flex items-center justify-between text-[11px] text-ink-500">
-        <span>{current ? stage(current.id) : ' '}</span>
-        <span className="font-mono">
-          {run.reworks > 0 && <span className="mr-2 text-amber-400">↺{run.reworks}</span>}
-          {run.id}
+      <div className="mt-2.5 flex items-center justify-between text-[11px]">
+        <span className="text-muted">
+          {current ? stage(current.id) : ' '}
+          {run.reworks > 0 && <span className="ml-2 font-mono text-warn">↺{run.reworks}</span>}
+        </span>
+        <span className="flex -space-x-1">
+          {agents.map((a) => (
+            <span
+              key={a}
+              style={agentStyle(a)}
+              title={a}
+              className="h-3 w-3 rounded-full border-2 border-panel bg-[var(--a)]"
+            />
+          ))}
         </span>
       </div>
     </button>
@@ -89,9 +104,10 @@ export function NewRunModal({
   const [busy, setBusy] = useState(false)
 
   return (
-    <Modal title={`${t.newRun} · ${project.name}`} onClose={onClose} wide>
+    <Modal title={t.newRun} onClose={onClose} wide>
+      <p className="-mt-1 mb-5 font-mono text-[12px] text-subtle">{project.name}</p>
       <form
-        className="space-y-4"
+        className="space-y-5"
         onSubmit={(e) => {
           e.preventDefault()
           setBusy(true)
@@ -102,9 +118,6 @@ export function NewRunModal({
             .finally(() => setBusy(false))
         }}
       >
-        <Field label={t.titleOptional}>
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} />
-        </Field>
         <Field label={t.request}>
           <TextArea
             required
@@ -114,21 +127,28 @@ export function NewRunModal({
             placeholder={t.requestPlaceholder}
           />
         </Field>
-        <Field label={t.startStage}>
-          <Select value={startStage} onChange={(e) => setStartStage(e.target.value as StageId)}>
-            {STAGE_ORDER.filter((s) => s !== 'deliver').map((s) => (
-              <option key={s} value={s}>
-                {stage(s)}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <fieldset>
-          <legend className="mb-2 text-[12px] font-medium text-ink-300">{t.roles}</legend>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div className="grid grid-cols-[1fr_12rem] gap-4">
+          <Field label={t.titleOptional}>
+            <Input value={title} onChange={(e) => setTitle(e.target.value)} />
+          </Field>
+          <Field label={t.startStage}>
+            <Select value={startStage} onChange={(e) => setStartStage(e.target.value as StageId)}>
+              {STAGE_ORDER.filter((s) => s !== 'deliver').map((s) => (
+                <option key={s} value={s}>
+                  {stage(s)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </div>
+        <fieldset className="rounded-xl border border-line p-4">
+          <legend className="px-1.5 text-[12px] font-medium text-muted">{t.roles}</legend>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {ROLE_IDS.map((r) => (
-              <label key={r} className="space-y-1">
-                <span className="text-[11px] text-ink-400">{role(r)}</span>
+              <label key={r} className="space-y-1.5">
+                <span className="flex items-center justify-between text-[11.5px] text-muted">
+                  {role(r)} <AgentChip agent={roles[r]} />
+                </span>
                 <Select
                   value={roles[r]}
                   onChange={(e) => setRoles({ ...roles, [r]: e.target.value as AgentId })}
@@ -145,10 +165,12 @@ export function NewRunModal({
           </div>
         </fieldset>
         <ErrorNote error={error} />
-        <div className="flex justify-end gap-2 pt-1">
-          <Button onClick={onClose}>{t.close}</Button>
+        <div className="flex justify-end gap-2">
+          <Button tone="quiet" onClick={onClose}>
+            {t.close}
+          </Button>
           <Button type="submit" tone="primary" disabled={busy || !request.trim()}>
-            {t.create}
+            {t.create} →
           </Button>
         </div>
       </form>
@@ -161,11 +183,13 @@ export function RunsView({
   state,
   selected,
   onSelect,
+  onNew,
 }: {
   project: Project
   state: FactoryState
   selected?: string
   onSelect(id: string): void
+  onNew(): void
 }) {
   const { t } = useI18n()
   const runs = state.runs.filter((r) => r.projectId === project.id)
@@ -174,28 +198,22 @@ export function RunsView({
 
   return (
     <div className="grid h-full min-h-0 grid-cols-[20rem_minmax(0,1fr)]">
-      <div className="min-h-0 space-y-2 overflow-y-auto border-r border-ink-800 p-3">
-        {runs.length === 0 ? <Empty>{t.noRuns}</Empty> : null}
+      <div className="min-h-0 space-y-2.5 overflow-y-auto border-r border-line p-4">
+        {runs.length === 0 && (
+          <Empty title={t.noRunsTitle}>
+            <p>{t.noRuns}</p>
+            <Button tone="primary" className="mt-4" onClick={onNew}>
+              + {t.newRun}
+            </Button>
+          </Empty>
+        )}
         {runs.map((r) => (
           <RunCard key={r.id} run={r} selected={r.id === run?.id} onSelect={() => onSelect(r.id)} />
         ))}
       </div>
       <div className="min-h-0">
-        {run ? <RunDetail run={run} meta={meta} /> : <Empty>{t.selectRun}</Empty>}
+        {run ? <RunDetail run={run} meta={meta} /> : <Empty title={t.selectRunTitle}>{t.selectRun}</Empty>}
       </div>
-    </div>
-  )
-}
-
-export function RoleSummary({ roles }: { roles: Record<RoleId, AgentId> }) {
-  const { role } = useI18n()
-  return (
-    <div className="flex flex-wrap gap-x-3 gap-y-1">
-      {ROLE_IDS.map((r) => (
-        <span key={r} className="flex items-center gap-1 text-[11px] text-ink-400">
-          {role(r)} <AgentChip agent={roles[r]} />
-        </span>
-      ))}
     </div>
   )
 }

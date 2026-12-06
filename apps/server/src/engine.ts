@@ -28,6 +28,8 @@ export interface EngineDeps {
 }
 
 const MAX_NUDGES = 2
+/** hc can fail transiently (`unavailable`); only this many failed polls in a row end a session. */
+const MAX_POLL_FAILURES = 30
 
 class Cancelled extends Error {}
 
@@ -140,10 +142,16 @@ export class Engine {
     }
   }
 
-  /** Resume from the failed or cancelled stage. */
+  /** Resume from the failed or cancelled stage. Terminals kept from failed sessions are closed first. */
   retry(id: string): void {
     const run = this.store.run(id)
     if (!run || this.active.has(id) || run.status === 'succeeded' || run.status === 'queued') return
+    for (const s of run.sessions) {
+      if (s.terminal && s.status !== 'ok') {
+        const t = s.terminal
+        void this.driver.kill(t).then(() => this.driver.remove(t))
+      }
+    }
     for (const st of run.stages) if (st.status !== 'passed' && st.status !== 'skipped') st.status = 'pending'
     run.status = 'queued'
     run.error = undefined
@@ -339,8 +347,11 @@ export class Engine {
     } catch (err) {
       session.status = err instanceof Cancelled ? 'cancelled' : 'failed'
       session.note = toMsg(err)
-      await this.driver.kill(session.terminal)
-      if (err instanceof Cancelled) throw err
+      // Only a cancel ends the agent. A failed session keeps its terminal so a person can look or take over.
+      if (err instanceof Cancelled) {
+        await this.driver.kill(session.terminal)
+        throw err
+      }
     } finally {
       session.endedAt = Date.now()
       const text = await this.driver.read(session.terminal, 5000).catch(() => '')
@@ -375,6 +386,7 @@ export class Engine {
     let quietUntil = 0
     let nudges = 0
     let blockedSince: number | undefined
+    let pollFailures = 0
 
     const setHuman = (on: boolean) => {
       const st = run.stages.find((s) => s.id === session.stage)
@@ -388,7 +400,14 @@ export class Engine {
     for (;;) {
       await sleep(this.pollMs, signal)
       const now = Date.now()
-      const info = await this.driver.get(address)
+      let info: Awaited<ReturnType<TerminalDriver['get']>>
+      try {
+        info = await this.driver.get(address)
+        pollFailures = 0
+      } catch (err) {
+        if (++pollFailures >= MAX_POLL_FAILURES) throw err
+        continue
+      }
       if (!info) throw new StageError('terminalGone', { terminal: address })
       const status = info.status
 
