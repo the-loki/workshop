@@ -18,6 +18,7 @@ export type MsgKey =
   | 'cancelled'
   | 'requeued'
   | 'worktreeReady'
+  | 'initialCommit'
   | 'wayfinderOpen'
   | 'wayfinderExhausted'
   | 'stageFailed'

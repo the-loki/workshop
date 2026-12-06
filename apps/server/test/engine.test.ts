@@ -297,3 +297,22 @@ test('a folder-trust prompt is accepted even when the agent reports no status (c
   assert.deepEqual(keys, [['enter']])
   assert.ok(run.log.some((l) => l.msg.key === 'trustAccepted'))
 })
+
+test('a repository with no commits gets an empty root commit, without touching its files', async () => {
+  const { store, engine } = setup(processDriver())
+  const repo = mkdtempSync(join(tmpdir(), 'factory-empty-'))
+  execFileSync('git', ['-C', repo, 'init', '-q', '-b', 'master'])
+  writeFileSync(join(repo, 'draft.txt'), 'untracked work\n')
+  const project = addProject(store, 'empty', { repoPath: repo, baseBranch: 'master' })
+  const run = engine.createRun({ project, input: { title: 't', request: 'r' }, startStage: 'implement' })
+  await settle(store, run)
+
+  assert.equal(run.status, 'succeeded', run.error && formatMsg('en', run.error))
+  assert.ok(run.log.some((l) => l.msg.key === 'initialCommit'))
+  const git = (...a: string[]) =>
+    execFileSync('git', ['-C', repo, ...a])
+      .toString()
+      .trim()
+  assert.equal(git('log', '--format=%s', 'master'), 'chore: initial commit')
+  assert.equal(git('status', '--porcelain'), '?? draft.txt')
+})

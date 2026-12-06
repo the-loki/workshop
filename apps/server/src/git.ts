@@ -33,6 +33,33 @@ export async function githubSlug(repo: string): Promise<string | undefined> {
   return url.match(/github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?$/)?.[1]
 }
 
+/** The checked-out branch; works in a repository with no commits yet. */
 export async function currentBranch(repo: string): Promise<string> {
-  return sh('git', ['-C', repo, 'rev-parse', '--abbrev-ref', 'HEAD'])
+  return sh('git', ['-C', repo, 'symbolic-ref', '--short', 'HEAD']).catch(() => 'main')
+}
+
+/**
+ * Makes sure the base branch has a commit to branch worktrees from. In a repository with no commits at all,
+ * creates an empty root commit on it with plumbing only: the working tree and the index are not touched.
+ * Returns true when it created that commit.
+ */
+export async function ensureBaseCommit(repo: string, base: string): Promise<boolean> {
+  const exists = await sh('git', [
+    '-C',
+    repo,
+    'rev-parse',
+    '--verify',
+    '--quiet',
+    `refs/heads/${base}^{commit}`,
+  ])
+    .then(() => true)
+    .catch(() => false)
+  if (exists) return false
+  const anyCommit = await sh('git', ['-C', repo, 'rev-list', '-n', '1', '--all']).catch(() => '')
+  if (anyCommit) throw new Error(`base branch ${base} does not exist in ${repo}`)
+  const emptyTree = await sh('git', ['-C', repo, 'hash-object', '-t', 'tree', '/dev/null'])
+  const commit = await sh('git', ['-C', repo, 'commit-tree', emptyTree, '-m', 'chore: initial commit'])
+  // The empty old value makes this fail rather than overwrite if the branch appeared meanwhile.
+  await sh('git', ['-C', repo, 'update-ref', `refs/heads/${base}`, commit, ''])
+  return true
 }

@@ -23,7 +23,7 @@ export interface EngineDeps {
   startupGraceMs?: number
   /** How long after a turn ends without a result file before a reminder is sent. */
   idleGraceMs?: number
-  git?: Pick<typeof gitOps, 'addWorktree' | 'commitsAhead' | 'isDirty'>
+  git?: Pick<typeof gitOps, 'addWorktree' | 'commitsAhead' | 'isDirty' | 'ensureBaseCommit'>
   openPR?: typeof openPullRequest
 }
 
@@ -196,6 +196,8 @@ export class Engine {
     run.status = 'running'
     this.prepare(run, project)
     if (!existsSync(run.worktree)) {
+      if (await this.git.ensureBaseCommit(project.repoPath, project.baseBranch))
+        this.log(run, 'info', 'initialCommit', { branch: project.baseBranch })
       await this.git.addWorktree(project.repoPath, run.worktree, run.branch, project.baseBranch)
       this.log(run, 'info', 'worktreeReady', { path: run.worktree, branch: run.branch })
     }
