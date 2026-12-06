@@ -1,0 +1,41 @@
+# --- 通用 ---
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.bak
+*.swp
+
+# --- 环境与密钥 ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- 依赖 ---
+node_modules/
+vendor/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# --- 构建产物 ---
+dist/
+build/
+out/
+target/
+*.o
+*.a
+*.so
+*.dylib
+*.exe
+
+# --- 编辑器 / 工具 ---
+.idea/
+.vscode/
+.cache/
+
+# --- 本地 agent 状态 ---
+.pi/
