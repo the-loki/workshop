@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "PingFang SC", "Noto Sans CJK SC", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, "SFMono-Regular", monospace;
+
+  --color-ink-950: #0b0d10;
+  --color-ink-900: #111418;
+  --color-ink-850: #161a1f;
+  --color-ink-800: #1c2127;
+  --color-ink-700: #2a3038;
+  --color-ink-600: #3a424c;
+  --color-ink-500: #5b6571;
+  --color-ink-400: #8590a0;
+  --color-ink-300: #aab4c2;
+  --color-ink-200: #cdd5df;
+  --color-ink-100: #e8edf3;
+
+  --color-signal: #f5b440;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--color-signal) 35%, transparent);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, currentColor 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+
+.live-dot {
+  animation: pulse-ring 1.4s ease-out infinite;
+}
